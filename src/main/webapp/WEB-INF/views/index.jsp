@@ -36,17 +36,14 @@
         .btn-outline-primary{
                 border-radius:20px;}
         .logo-img{
-                height:160px;
-                width:auto;
-                margin:-20px 0;}
-    </style>
-    </style>
+                height:50px;
+                width:auto;}
     </style>
 </head>
 <body class="bg-light">
 
 <!-- ヘッダー -->
-<nav class="site-header navbar navbar-dark py-0">
+<nav class="site-header navbar navbar-dark">
     <div class="container">
 <a class="navbar-brand fw-bold" href="${ctx}/"><img src="${ctx}/images/rogoma-ku.png"alt="マルシェオンライン"class="logo-img"></a>
         <div class="d-flex align-items-center gap-2">
