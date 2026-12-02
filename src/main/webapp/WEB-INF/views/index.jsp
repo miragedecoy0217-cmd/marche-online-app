@@ -113,7 +113,7 @@
             <div class="col">
                 <div class="card h-100 shadow-sm">
                     <c:if test="${not empty p.imagePath}">
-                        <img src="${ctx}/${p.imagePath}" class="card-img-top" alt="<c:out value='${p.productName}'/>" style="height: 220px; object-fit: cover;" onerror="this.style.display='none'">
+                        <img src="${ctx}/${p.imagePath}" class="card-img-top" alt="<c:out value='${p.productName}'/>" style="height: 220px; object-fit: contain; padding: 8px;" onerror="this.style.display='none'">
                     </c:if>
                     <div class="card-body d-flex flex-column">
                         <h5 class="card-title fw-bold fs-6"><c:out value="${p.productName}"/></h5>
