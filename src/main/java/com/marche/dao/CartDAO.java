@@ -24,7 +24,7 @@ public class CartDAO {
 	public List<CartItem> findByUserID(int userId) {
 		List<CartItem> cartList = new ArrayList<>();
 		String sql = "SELECT c.user_id, c.product_id, c.quantity, "
-				   + "p.product_name, p.price, p.stock_count "
+				   + "p.product_name, p.price, p.stock_count, p.image_path "
 				   + "FROM cart c JOIN products p ON c.product_id = p.product_id "
 				   + "WHERE c.user_id = ? AND c.status = 'active' "
 				   + "ORDER BY c.cart_id";
@@ -43,6 +43,7 @@ public class CartDAO {
 					// price は numeric(10,2)。CartItem が int のため、整数に変換して渡す
 					item.setPrice(rs.getBigDecimal("price").intValue());
 					item.setStock(rs.getInt("stock_count"));
+					item.setImagePath(rs.getString("image_path"));
 					cartList.add(item);
 				}
 			}

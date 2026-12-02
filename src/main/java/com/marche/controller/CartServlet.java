@@ -14,7 +14,7 @@ import com.marche.dao.CartDAO;
 import com.marche.model.CartItem;
 import com.marche.model.User;
 
-@WebServlet("/cart")
+@WebServlet(urlPatterns = {"/cart", "/cart/*"})
 public class CartServlet extends HttpServlet {
 
     private CartDAO cartDAO = new CartDAO();
@@ -25,34 +25,24 @@ public class CartServlet extends HttpServlet {
             throws ServletException, IOException {
 
         HttpSession session = request.getSession(false);
-
-        if (session == null) {
-            response.sendRedirect(
-                    request.getContextPath()
-                    + "/login");
+        if (session == null || session.getAttribute("loginUser") == null) {
+            response.sendRedirect(request.getContextPath() + "/login");
             return;
         }
 
-        User loginUser =
-                (User) session.getAttribute("loginUser");
+        User loginUser = (User) session.getAttribute("loginUser");
+        List<CartItem> cartItems = cartDAO.findByUserID(loginUser.getUser_id());
 
-        if (loginUser == null) {
-            response.sendRedirect(
-                    request.getContextPath()
-                    + "/login");
-            return;
+        // 合計金額の計算
+        int totalAmount = 0;
+        for (CartItem item : cartItems) {
+            totalAmount += item.getSubtotal();
         }
 
-        List<CartItem> cartItems =
-                cartDAO.findByUserID(
-                        loginUser.getUser_id());
+        request.setAttribute("cartItems", cartItems);
+        request.setAttribute("totalAmount", totalAmount);
 
-        request.setAttribute(
-                "cartItems",
-                cartItems);
-
-        request.getRequestDispatcher(
-                "/WEB-INF/views/cart.jsp")
+        request.getRequestDispatcher("/WEB-INF/views/cart.jsp")
                 .forward(request, response);
     }
 
@@ -61,34 +51,34 @@ public class CartServlet extends HttpServlet {
             HttpServletResponse response)
             throws ServletException, IOException {
 
-        HttpSession session =
-                request.getSession(false);
-
-        User loginUser =
-                (User) session.getAttribute("loginUser");
-
-        if (loginUser == null) {
-            response.sendRedirect(
-                    request.getContextPath()
-                    + "/login");
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute("loginUser") == null) {
+            response.sendRedirect(request.getContextPath() + "/login");
             return;
         }
 
-        int productId =
-                Integer.parseInt(
-                        request.getParameter("productId"));
+        User loginUser = (User) session.getAttribute("loginUser");
+        int userId = loginUser.getUser_id();
+        String pathInfo = request.getPathInfo();
 
-        int quantity =
-                Integer.parseInt(
-                        request.getParameter("quantity"));
+        if (pathInfo == null || pathInfo.equals("/") || pathInfo.equals("/add")) {
+            // 1. カート追加（POST /cart または /cart/add）
+            int productId = Integer.parseInt(request.getParameter("productId"));
+            int quantity = Integer.parseInt(request.getParameter("quantity"));
+            cartDAO.addOrUpdate(userId, productId, quantity);
 
-        cartDAO.addOrUpdate(
-                loginUser.getUser_id(),
-                productId,
-                quantity);
+        } else if (pathInfo.startsWith("/update/")) {
+            // 2. 数量変更（POST /cart/update/{productId}）
+            int productId = Integer.parseInt(pathInfo.substring("/update/".length()));
+            int quantity = Integer.parseInt(request.getParameter("quantity"));
+            cartDAO.updateQuantity(userId, productId, quantity);
 
-        response.sendRedirect(
-                request.getContextPath()
-                + "/cart");
+        } else if (pathInfo.startsWith("/remove/")) {
+            // 3. 商品削除（POST /cart/remove/{productId}）
+            int productId = Integer.parseInt(pathInfo.substring("/remove/".length()));
+            cartDAO.delete(userId, productId);
+        }
+
+        response.sendRedirect(request.getContextPath() + "/cart");
     }
 }
