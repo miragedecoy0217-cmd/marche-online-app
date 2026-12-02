@@ -38,6 +38,14 @@
         .logo-img{
                 height:50px;
                 width:auto;}
+        .btn-logout{
+                background:#DC3545;
+                border-color:#DC3545;
+                color:white;}
+        .btn-logout:hover{
+                background:#BB2D3B;
+                border-color:#BB2D3B;
+                color:white;}
     </style>
 </head>
 <body class="bg-light">
@@ -55,13 +63,24 @@
 
             <c:choose>
                 <c:when test="${not empty loginAdmin}">
+<<<<<<< HEAD
                     <span class="text-white small"><c:out value="${loginAdmin.name}"/> さん</span>
                     <a class="btn btn-outline-light btn-sm" href="${ctx}/admin/top">管理画面</a>
                     <a class="btn btn-outline-light btn-sm" href="${ctx}/logout">ログアウト</a>
+=======
+                    <span class="text-dark small fw-bold"><c:out value="${loginAdmin.name}"/> さん</span>
+                    <a class="btn btn-outline-primary btn-sm" href="${ctx}/admin/top">管理画面</a>
+                    <a class="btn btn-outline-primary btn-sm" href="${ctx}/logout">ログアウト</a>
+>>>>>>> branch 'master' of https://github.com/miragedecoy0217-cmd/marche-online-app
                 </c:when>
                 <c:when test="${not empty loginUser}">
+<<<<<<< HEAD
                     <span class="text-white small"><c:out value="${loginUser.name}"/> さん</span>
                     <a class="btn btn-outline-light btn-sm" href="${ctx}/logout">ログアウト</a>
+=======
+                    <span class="text-dark small fw-bold"><c:out value="${loginUser.name}"/> さん</span>
+                    <a class="btn btn-outline-primary btn-sm" href="${ctx}/logout">ログアウト</a>
+>>>>>>> branch 'master' of https://github.com/miragedecoy0217-cmd/marche-online-app
                 </c:when>
                 <c:otherwise>
                     <a class="btn btn-outline-primary btn-sm" href="${ctx}/login">ログイン</a>
