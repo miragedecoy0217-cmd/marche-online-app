@@ -51,7 +51,7 @@
 <body class="bg-light">
 
 <!-- ヘッダー -->
-<nav class="site-header navbar navbar-dark">
+<nav class="site-header navbar navbar">
     <div class="container">
 <a class="navbar-brand fw-bold" href="${ctx}/"><img src="${ctx}/images/rogoma-ku.png"alt="マルシェオンライン"class="logo-img"></a>
         <div class="d-flex align-items-center gap-2">
