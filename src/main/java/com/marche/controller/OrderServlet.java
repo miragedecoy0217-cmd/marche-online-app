@@ -22,238 +22,257 @@ import com.marche.model.CartItem;
 import com.marche.model.Order;
 import com.marche.model.User;
 import com.marche.util.DBConnection;
+import com.marche.util.MailUtil;
 
 @WebServlet("/order/*")
 public class OrderServlet extends HttpServlet {
-    private static final long serialVersionUID = 1L;
-    private CartDAO cartDAO = new CartDAO();
-    private OrderDAO orderDAO = new OrderDAO();
+	private static final long serialVersionUID = 1L;
+	private CartDAO cartDAO = new CartDAO();
+	private OrderDAO orderDAO = new OrderDAO();
 
- // No.13 & No.15 GET /order および GET /order/complete
-    @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) 
-            throws ServletException, IOException {
-        String pathInfo = request.getPathInfo();
-        
-        if (pathInfo == null || pathInfo.equals("/")) {
-            // ----------------------------------------------------
-            // 1. 注文入力・確認画面の表示処理
-            // ----------------------------------------------------
-            HttpSession session = request.getSession();
-            User loginUser = (User) session.getAttribute("loginUser");
+	// No.13 & No.15 GET /order および GET /order/complete
+	@Override
+	protected void doGet(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+		String pathInfo = request.getPathInfo();
 
-            if (loginUser == null) {
-                response.sendRedirect(request.getContextPath() + "/login");
-                return;
-            }
+		if (pathInfo == null || pathInfo.equals("/")) {
+			// ----------------------------------------------------
+			// 1. 注文入力・確認画面の表示処理
+			// ----------------------------------------------------
+			HttpSession session = request.getSession();
+			User loginUser = (User) session.getAttribute("loginUser");
 
-            // カート内商品の取得
-            List<CartItem> cartItems = cartDAO.findByUserID(loginUser.getUser_id());
-            if (cartItems.isEmpty()) {
-                // 空カートの場合は /cart へリダイレクト
-                response.sendRedirect(request.getContextPath() + "/cart");
-                return;
-            }
+			if (loginUser == null) {
+				response.sendRedirect(request.getContextPath() + "/login");
+				return;
+			}
 
-            // CSRFトークンの生成・セッション保存
-            String csrfToken = UUID.randomUUID().toString();
-            session.setAttribute("csrfToken", csrfToken);
-            request.setAttribute("csrfToken", csrfToken);
+			// カート内商品の取得
+			List<CartItem> cartItems = cartDAO.findByUserID(loginUser.getUser_id());
+			if (cartItems.isEmpty()) {
+				// 空カートの場合は /cart へリダイレクト
+				response.sendRedirect(request.getContextPath() + "/cart");
+				return;
+			}
 
-            // 合計金額の計算
-            int totalAmount = 0;
-            for (CartItem item : cartItems) {
-                totalAmount += item.getSubtotal();
-            }
+			// CSRFトークンの生成・セッション保存
+			String csrfToken = UUID.randomUUID().toString();
+			session.setAttribute("csrfToken", csrfToken);
+			request.setAttribute("csrfToken", csrfToken);
 
-            request.setAttribute("cartItems", cartItems);
-            request.setAttribute("totalAmount", totalAmount);
+			// 合計金額の計算
+			int totalAmount = 0;
+			for (CartItem item : cartItems) {
+				totalAmount += item.getSubtotal();
+			}
 
+<<<<<<< HEAD
+			request.setAttribute("cartItems", cartItems);
+			request.setAttribute("totalAmount", totalAmount);
+=======
             request.getRequestDispatcher("/WEB-INF/views/orders.jsp").forward(request, response);
+>>>>>>> branch 'master' of https://github.com/miragedecoy0217-cmd/marche-online-app.git
 
-        } else if ("/complete".equals(pathInfo)) {
-            // ----------------------------------------------------
-            // 2. 注文完了画面の表示処理 (PRGパターンの遷移先)
-            // ----------------------------------------------------
-            HttpSession session = request.getSession();
-            User loginUser = (User) session.getAttribute("loginUser");
+			request.getRequestDispatcher("/WEB-INF/views/order.jsp").forward(request, response);
 
-            if (loginUser == null) {
-                response.sendRedirect(request.getContextPath() + "/login");
-                return;
-            }
+		} else if ("/complete".equals(pathInfo)) {
+			// ----------------------------------------------------
+			// 2. 注文完了画面の表示処理 (PRGパターンの遷移先)
+			// ----------------------------------------------------
+			HttpSession session = request.getSession();
+			User loginUser = (User) session.getAttribute("loginUser");
 
-            // セッションから直近の注文IDを取得
-            Integer orderId = (Integer) session.getAttribute("lastOrderId");
-            request.setAttribute("orderId", orderId);
+			if (loginUser == null) {
+				response.sendRedirect(request.getContextPath() + "/login");
+				return;
+			}
 
-            // ※一度表示したら二重保持を防ぐためにセッションからクリアする場合
-            session.removeAttribute("lastOrderId");
+			// セッションから直近の注文IDを取得
+			Integer orderId = (Integer) session.getAttribute("lastOrderId");
+			request.setAttribute("orderId", orderId);
 
-            // 注文完了JSPへフォワード
-            request.getRequestDispatcher("/WEB-INF/views/order_complete.jsp").forward(request, response);
+			// ※一度表示したら二重保持を防ぐためにセッションからクリアする場合
+			session.removeAttribute("lastOrderId");
 
-        } else {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND);
-        }
-    }
+			// 注文完了JSPへフォワード
+			request.getRequestDispatcher("/WEB-INF/views/order_complete.jsp").forward(request, response);
 
-    // No.14 POST /order/confirm (注文確定・トランザクション処理)
-    @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) 
-            throws ServletException, IOException {
-        String pathInfo = request.getPathInfo();
+		} else {
+			response.sendError(HttpServletResponse.SC_NOT_FOUND);
+		}
+	}
 
-        if ("/confirm".equals(pathInfo)) {
-            HttpSession session = request.getSession();
-            User loginUser = (User) session.getAttribute("loginUser");
+	// No.14 POST /order/confirm (注文確定・トランザクション処理)
+	@Override
+	protected void doPost(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+		String pathInfo = request.getPathInfo();
 
-            if (loginUser == null) {
-                response.sendRedirect(request.getContextPath() + "/login");
-                return;
-            }
+		if ("/confirm".equals(pathInfo)) {
+			HttpSession session = request.getSession();
+			User loginUser = (User) session.getAttribute("loginUser");
 
-            // Step 1: CSRFトークン検証
-            String sessionToken = (String) session.getAttribute("csrfToken");
-            String requestToken = request.getParameter("csrf_token");
-            if (sessionToken == null || !sessionToken.equals(requestToken)) {
-                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "CSRFトークンが一致しません。");
-                return;
-            }
+			if (loginUser == null) {
+				response.sendRedirect(request.getContextPath() + "/login");
+				return;
+			}
 
-            String addressStr = request.getParameter("address_id"); 
-            String paymentMethod = request.getParameter("payment_method");
+			// Step 1: CSRFトークン検証
+			String sessionToken = (String) session.getAttribute("csrfToken");
+			String requestToken = request.getParameter("csrf_token");
+			if (sessionToken == null || !sessionToken.equals(requestToken)) {
+				response.sendError(HttpServletResponse.SC_BAD_REQUEST, "CSRFトークンが一致しません。");
+				return;
+			}
 
-            // Step 2: バリデーション
-            if (addressStr == null || addressStr.trim().isEmpty() ||
-                paymentMethod == null || (!paymentMethod.equals("credit") && !paymentMethod.equals("transfer"))) {
-                request.setAttribute("errorMessage", "配送先または支払い方法が不正です。");
-                doGet(request, response);
-                return;
-            }
+			String addressStr = request.getParameter("address_id");
+			String paymentMethod = request.getParameter("payment_method");
 
-            int addressId;
-            try {
-                addressId = Integer.parseInt(addressStr);
-            } catch (NumberFormatException e) {
-                request.setAttribute("errorMessage", "配送先IDの形式が不正です。");
-                doGet(request, response);
-                return;
-            }
+			// Step 2: バリデーション
+			if (addressStr == null || addressStr.trim().isEmpty() ||
+					paymentMethod == null || (!paymentMethod.equals("credit") && !paymentMethod.equals("transfer"))) {
+				request.setAttribute("errorMessage", "配送先または支払い方法が不正です。");
+				doGet(request, response);
+				return;
+			}
 
-            // Step 3: カート内容を取得
-            List<CartItem> cartItems = cartDAO.findByUserID(loginUser.getUser_id());
-            if (cartItems.isEmpty()) {
-                response.sendRedirect(request.getContextPath() + "/cart");
-                return;
-            }
+			int addressId;
+			try {
+				addressId = Integer.parseInt(addressStr);
+			} catch (NumberFormatException e) {
+				request.setAttribute("errorMessage", "配送先IDの形式が不正です。");
+				doGet(request, response);
+				return;
+			}
 
-            Connection con = null;
-            try {
-                con = DBConnection.getConnection();
-                con.setAutoCommit(false); // Step 4: トランザクション開始
+			// Step 3: カート内容を取得
+			List<CartItem> cartItems = cartDAO.findByUserID(loginUser.getUser_id());
+			if (cartItems.isEmpty()) {
+				response.sendRedirect(request.getContextPath() + "/cart");
+				return;
+			}
 
-                BigDecimal totalAmount = BigDecimal.ZERO;
-                for (CartItem item : cartItems) {
-                    totalAmount = totalAmount.add(BigDecimal.valueOf(item.getSubtotal()));
-                }
+			Connection con = null;
+			try {
+				con = DBConnection.getConnection();
+				con.setAutoCommit(false); // Step 4: トランザクション開始
 
-                // Step 5 & 6: 在庫ロック (FOR UPDATE) & 在庫確認
-                String lockSql = "SELECT stock FROM products WHERE product_id = ? FOR UPDATE";
-                try (PreparedStatement psLock = con.prepareStatement(lockSql)) {
-                    for (CartItem item : cartItems) {
-                        psLock.setInt(1, item.getProductId());
-                        try (ResultSet rs = psLock.executeQuery()) {
-                            if (rs.next()) {
-                                int stock = rs.getInt("stock");
-                                if (stock < item.getQuantity()) {
-                                    con.rollback();
-                                    request.setAttribute("errorMessage", "「" + item.getProductName() + "」の在庫が不足しています。");
-                                    doGet(request, response);
-                                    return;
-                                }
-                            } else {
-                                con.rollback();
-                                request.setAttribute("errorMessage", "商品が存在しません。");
-                                doGet(request, response);
-                                return;
-                            }
-                        }
-                    }
-                }
+				BigDecimal totalAmount = BigDecimal.ZERO;
+				for (CartItem item : cartItems) {
+					totalAmount = totalAmount.add(BigDecimal.valueOf(item.getSubtotal()));
+				}
 
-                // Step 7: 在庫減算
-                String updateStockSql = "UPDATE products SET stock = stock - ? WHERE product_id = ?";
-                try (PreparedStatement psStock = con.prepareStatement(updateStockSql)) {
-                    for (CartItem item : cartItems) {
-                        psStock.setInt(1, item.getQuantity());
-                        psStock.setInt(2, item.getProductId());
-                        psStock.addBatch();
-                    }
-                    psStock.executeBatch();
-                }
+				// Step 5 & 6: 在庫ロック (FOR UPDATE) & 在庫確認
+				String lockSql = "SELECT stock FROM products WHERE product_id = ? FOR UPDATE";
+				try (PreparedStatement psLock = con.prepareStatement(lockSql)) {
+					for (CartItem item : cartItems) {
+						psLock.setInt(1, item.getProductId());
+						try (ResultSet rs = psLock.executeQuery()) {
+							if (rs.next()) {
+								int stock = rs.getInt("stock");
+								if (stock < item.getQuantity()) {
+									con.rollback();
+									request.setAttribute("errorMessage", "「" + item.getProductName() + "」の在庫が不足しています。");
+									doGet(request, response);
+									return;
+								}
+							} else {
+								con.rollback();
+								request.setAttribute("errorMessage", "商品が存在しません。");
+								doGet(request, response);
+								return;
+							}
+						}
+					}
+				}
 
-                // Step 8: 注文登録 (既存の OrderDAO.insert を活用)
-                Order order = new Order();
-                order.setUserId(loginUser.getUser_id());
-                order.setAddressId(addressId);
-                order.setTotalAmount(totalAmount);
-                order.setStatus("pending");
-                order.setPaymentMethod(paymentMethod);
+				// Step 7: 在庫減算
+				String updateStockSql = "UPDATE products SET stock = stock - ? WHERE product_id = ?";
+				try (PreparedStatement psStock = con.prepareStatement(updateStockSql)) {
+					for (CartItem item : cartItems) {
+						psStock.setInt(1, item.getQuantity());
+						psStock.setInt(2, item.getProductId());
+						psStock.addBatch();
+					}
+					psStock.executeBatch();
+				}
 
-                int orderId = orderDAO.insert(con, order);
+				// Step 8: 注文登録 (既存の OrderDAO.insert を活用)
+				Order order = new Order();
+				order.setUserId(loginUser.getUser_id());
+				order.setAddressId(addressId);
+				order.setTotalAmount(totalAmount);
+				order.setStatus("pending");
+				order.setPaymentMethod(paymentMethod);
 
-                // Step 9: 注文詳細登録 (order_details)
-                String insertDetailSql = "INSERT INTO order_details (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)";
-                try (PreparedStatement psDetail = con.prepareStatement(insertDetailSql)) {
-                    for (CartItem item : cartItems) {
-                        psDetail.setInt(1, orderId);
-                        psDetail.setInt(2, item.getProductId());
-                        psDetail.setInt(3, item.getQuantity());
-                        psDetail.setBigDecimal(4, BigDecimal.valueOf(item.getPrice()));
-                        psDetail.addBatch();
-                    }
-                    psDetail.executeBatch();
-                }
+				int orderId = orderDAO.insert(con, order);
 
-                // Step 10: カート削除
-                String deleteCartSql = "DELETE FROM carts WHERE user_id = ?";
-                try (PreparedStatement psCart = con.prepareStatement(deleteCartSql)) {
-                    psCart.setInt(1, loginUser.getUser_id());
-                    psCart.executeUpdate();
-                }
+				// Step 9: 注文詳細登録 (order_details)
+				String insertDetailSql = "INSERT INTO order_details (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)";
+				try (PreparedStatement psDetail = con.prepareStatement(insertDetailSql)) {
+					for (CartItem item : cartItems) {
+						psDetail.setInt(1, orderId);
+						psDetail.setInt(2, item.getProductId());
+						psDetail.setInt(3, item.getQuantity());
+						psDetail.setBigDecimal(4, BigDecimal.valueOf(item.getPrice()));
+						psDetail.addBatch();
+					}
+					psDetail.executeBatch();
+				}
 
-                // Step 11: コミット
-                con.commit();
+				// Step 10: カート削除
+				String deleteCartSql = "DELETE FROM carts WHERE user_id = ?";
+				try (PreparedStatement psCart = con.prepareStatement(deleteCartSql)) {
+					psCart.setInt(1, loginUser.getUser_id());
+					psCart.executeUpdate();
+				}
 
-                // Step 12: lastOrderId をセッションに保存（直リンク・二重送信防止）
-                session.setAttribute("lastOrderId", orderId);
+				// Step 11: コミット
+				con.commit();
 
-                // Step 13: 完了画面へリダイレクト (PRGパターン)
-                response.sendRedirect(request.getContextPath() + "/order/complete");
+				// 注文トランザクションを確定
+				con.commit();
 
-            } catch (Exception e) {
-                if (con != null) {
-                    try {
-                        con.rollback(); // 異常時ロールバック
-                    } catch (SQLException ex) {
-                        ex.printStackTrace();
-                    }
-                }
-                e.printStackTrace();
-                request.getRequestDispatcher("/WEB-INF/views/error.jsp").forward(request, response);
-            } finally {
-                if (con != null) {
-                    try {
-                        con.setAutoCommit(true);
-                        con.close();
-                    } catch (SQLException e) {
-                        e.printStackTrace();
-                    }
-                }
-            }
-        } else {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND);
-        }
-    }
+				// 注文完了メールを送信（メール送信エラーが起きても、確定済みの注文はロールバックしない）
+				try {
+					String toEmail = loginUser.getEmail();
+					String userName = loginUser.getName();
+					if (toEmail != null && !toEmail.trim().isEmpty()) {
+						MailUtil.sendOrderConfirmation(toEmail, userName, orderId, totalAmount);
+					}
+				} catch (Exception mailEx) {
+					mailEx.printStackTrace();
+				}
+
+				// Step 12: lastOrderId をセッションに保存（直リンク・二重送信防止）
+				session.setAttribute("lastOrderId", orderId);
+
+				// Step 13: 完了画面へリダイレクト (PRGパターン)
+				response.sendRedirect(request.getContextPath() + "/order/complete");
+
+			} catch (Exception e) {
+				if (con != null) {
+					try {
+						con.rollback(); // 異常時ロールバック
+					} catch (SQLException ex) {
+						ex.printStackTrace();
+					}
+				}
+				e.printStackTrace();
+				request.getRequestDispatcher("/WEB-INF/views/error.jsp").forward(request, response);
+			} finally {
+				if (con != null) {
+					try {
+						con.setAutoCommit(true);
+						con.close();
+					} catch (SQLException e) {
+						e.printStackTrace();
+					}
+				}
+			}
+		} else {
+			response.sendError(HttpServletResponse.SC_NOT_FOUND);
+		}
+	}
 }
