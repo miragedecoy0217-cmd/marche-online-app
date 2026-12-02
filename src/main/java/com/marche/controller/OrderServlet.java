@@ -67,8 +67,12 @@ public class OrderServlet extends HttpServlet {
 				totalAmount += item.getSubtotal();
 			}
 
+<<<<<<< HEAD
 			request.setAttribute("cartItems", cartItems);
 			request.setAttribute("totalAmount", totalAmount);
+=======
+            request.getRequestDispatcher("/WEB-INF/views/orders.jsp").forward(request, response);
+>>>>>>> branch 'master' of https://github.com/miragedecoy0217-cmd/marche-online-app.git
 
 			request.getRequestDispatcher("/WEB-INF/views/order.jsp").forward(request, response);
 
