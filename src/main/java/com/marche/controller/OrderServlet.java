@@ -67,14 +67,11 @@ public class OrderServlet extends HttpServlet {
 				totalAmount += item.getSubtotal();
 			}
 
-<<<<<<< HEAD
 			request.setAttribute("cartItems", cartItems);
 			request.setAttribute("totalAmount", totalAmount);
-=======
-            request.getRequestDispatcher("/WEB-INF/views/orders.jsp").forward(request, response);
->>>>>>> branch 'master' of https://github.com/miragedecoy0217-cmd/marche-online-app.git
 
 			request.getRequestDispatcher("/WEB-INF/views/order.jsp").forward(request, response);
+
 
 		} else if ("/complete".equals(pathInfo)) {
 			// ----------------------------------------------------
@@ -231,15 +228,12 @@ public class OrderServlet extends HttpServlet {
 				// Step 11: コミット
 				con.commit();
 
-				// 注文トランザクションを確定
-				con.commit();
-
 				// 注文完了メールを送信（メール送信エラーが起きても、確定済みの注文はロールバックしない）
 				try {
 					String toEmail = loginUser.getEmail();
 					String userName = loginUser.getName();
 					if (toEmail != null && !toEmail.trim().isEmpty()) {
-						MailUtil.sendOrderConfirmation(toEmail, userName, orderId, totalAmount);
+						MailUtil.sendOrderConfirmation(toEmail, userName, orderId, totalAmount.intValue());
 					}
 				} catch (Exception mailEx) {
 					mailEx.printStackTrace();
