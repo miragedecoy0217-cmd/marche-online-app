@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -103,7 +104,7 @@
           <div class="card border-0 shadow-sm summary-card">
             <div class="card-body">
               <div class="text-muted small fw-bold mb-1">本日の売上金額（注文件数：${todayOrders}件）</div>
-              <div class="h3 fw-bold text-success mb-0">&yen;${todayAmount}</div>
+              <div class="h3 fw-bold text-success mb-0">&yen;<fmt:formatNumber value="${todayAmount}" pattern="#,##0"/></div>
             </div>
           </div>
         </div>
@@ -111,7 +112,7 @@
           <div class="card border-0 shadow-sm summary-card month">
             <div class="card-body">
               <div class="text-muted small fw-bold mb-1">今月の売上金額（注文件数：${monthOrders}件）</div>
-              <div class="h3 fw-bold text-primary mb-0">&yen;${monthAmount}</div>
+              <div class="h3 fw-bold text-primary mb-0">&yen;<fmt:formatNumber value="${monthAmount}" pattern="#,##0"/></div>
             </div>
           </div>
         </div>
@@ -138,7 +139,7 @@
                   <thead class="table-light sticky-top"><tr><th>日付</th><th class="text-end">注文件数</th><th class="text-end">売上金額</th></tr></thead>
                   <tbody>
                     <c:forEach var="s" items="${dailySales}">
-                      <tr><td><c:out value="${s.label}"/></td><td class="text-end">${s.orderCount} 件</td><td class="text-end fw-bold">&yen;${s.totalSales}</td></tr>
+                      <tr><td><c:out value="${s.label}"/></td><td class="text-end">${s.orderCount} 件</td><td class="text-end fw-bold">&yen;<fmt:formatNumber value="${s.totalSales}" pattern="#,##0"/></td></tr>
                     </c:forEach>
                     <c:if test="${empty dailySales}"><tr><td colspan="3" class="text-center text-muted py-4">データがありません</td></tr></c:if>
                   </tbody>
@@ -155,7 +156,7 @@
                   <thead class="table-light sticky-top"><tr><th>年月</th><th class="text-end">注文件数</th><th class="text-end">売上金額</th></tr></thead>
                   <tbody>
                     <c:forEach var="s" items="${monthlySales}">
-                      <tr><td><c:out value="${s.label}"/></td><td class="text-end">${s.orderCount} 件</td><td class="text-end fw-bold">&yen;${s.totalSales}</td></tr>
+                      <tr><td><c:out value="${s.label}"/></td><td class="text-end">${s.orderCount} 件</td><td class="text-end fw-bold">&yen;<fmt:formatNumber value="${s.totalSales}" pattern="#,##0"/></td></tr>
                     </c:forEach>
                     <c:if test="${empty monthlySales}"><tr><td colspan="3" class="text-center text-muted py-4">データがありません</td></tr></c:if>
                   </tbody>
@@ -173,7 +174,7 @@
                   <thead class="table-light sticky-top"><tr><th>カテゴリ</th><th class="text-end">注文件数</th><th class="text-end">販売数量</th><th class="text-end">売上金額</th></tr></thead>
                   <tbody>
                     <c:forEach var="s" items="${categorySales}">
-                      <tr><td><c:out value="${s.label}"/></td><td class="text-end">${s.orderCount} 件</td><td class="text-end">${s.totalQty} 個</td><td class="text-end fw-bold">&yen;${s.totalSales}</td></tr>
+                      <tr><td><c:out value="${s.label}"/></td><td class="text-end">${s.orderCount} 件</td><td class="text-end">${s.totalQty} 個</td><td class="text-end fw-bold">&yen;<fmt:formatNumber value="${s.totalSales}" pattern="#,##0"/></td></tr>
                     </c:forEach>
                     <c:if test="${empty categorySales}"><tr><td colspan="4" class="text-center text-muted py-4">データがありません</td></tr></c:if>
                   </tbody>
@@ -191,7 +192,7 @@
                   <thead class="table-light sticky-top"><tr><th>商品名</th><th class="text-end">注文件数</th><th class="text-end">販売数量</th><th class="text-end">売上金額</th></tr></thead>
                   <tbody>
                     <c:forEach var="s" items="${productSales}">
-                      <tr><td><c:out value="${s.label}"/></td><td class="text-end">${s.orderCount} 件</td><td class="text-end">${s.totalQty} 個</td><td class="text-end fw-bold">&yen;${s.totalSales}</td></tr>
+                      <tr><td><c:out value="${s.label}"/></td><td class="text-end">${s.orderCount} 件</td><td class="text-end">${s.totalQty} 個</td><td class="text-end fw-bold">&yen;<fmt:formatNumber value="${s.totalSales}" pattern="#,##0"/></td></tr>
                     </c:forEach>
                     <c:if test="${empty productSales}"><tr><td colspan="4" class="text-center text-muted py-4">データがありません</td></tr></c:if>
                   </tbody>
