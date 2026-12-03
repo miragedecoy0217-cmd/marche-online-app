@@ -50,11 +50,12 @@
 					<div class="card h-100 shadow-sm">
 						<!-- 画像は登録されている商品だけ表示 -->
 						<c:if test="${not empty p.imagePath}">
-							<img src="${pageContext.request.contextPath}/${p.imagePath}"
-								class="card-img-top" alt="<c:out value='${p.productName}'/>"
-								style="height: 180px; object-fit: cover;"
-								onerror="this.style.display='none'">
+						<img src="${pageContext.request.contextPath}/${p.imagePath}"
+						class="card-img-top p-2" alt="<c:out value='${p.productName}'/>"
+						style="height: 180px; object-fit: contain;"
+						onerror="this.style.display='none'">
 						</c:if>
+
 
 						<div class="card-body d-flex flex-column">
 							<h5 class="card-title fw-bold">
