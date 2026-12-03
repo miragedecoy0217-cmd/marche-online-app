@@ -69,6 +69,7 @@
                 </c:when>
                 <c:when test="${not empty loginUser}">
                     <span class="text-dark small fw-bold"><c:out value="${loginUser.name}"/> さん</span>
+                    <a class="btn btn-outline-primary btn-sm"href="${ctx}/mypage">マイページ</a>
                     <a class="btn btn-outline-primary btn-sm" href="${ctx}/logout">ログアウト</a>
                 </c:when>
                 <c:otherwise>
