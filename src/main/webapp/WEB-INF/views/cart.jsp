@@ -53,7 +53,7 @@
                                      height="80"
                                      style="object-fit:cover;">
                                 </td>
-                                <td>${item.productName}</td>
+                                <td><c:out value="${item.productName}"/></td>
                                 <td>&yen;${item.price}</td>
                                 <td>
                                     <!-- 数量変更フォーム (POST /cart/update/{id}) -->

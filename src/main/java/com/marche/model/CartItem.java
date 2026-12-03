@@ -7,6 +7,7 @@ public class CartItem {
     private int price;
     private int stock;
     private int quantity;
+    private String imagePath;   // 追加
 
     // ゲッター・セッター
     public int getUserId() { return userId; }
@@ -26,6 +27,10 @@ public class CartItem {
 
     public int getQuantity() { return quantity; }
     public void setQuantity(int quantity) { this.quantity = quantity; }
+
+    // 追加
+    public String getImagePath() { return imagePath; }
+    public void setImagePath(String imagePath) { this.imagePath = imagePath; }
 
     // 小計（価格 × 数量）を計算する便利メソッド
     public int getSubtotal() {

@@ -53,7 +53,7 @@
 <!-- ヘッダー -->
 <nav class="site-header navbar navbar">
     <div class="container">
-<a class="navbar-brand fw-bold" href="${ctx}/"><img src="${ctx}/images/rogoma-ku.png"alt="マルシェオンライン"class="rogo-img"></a>
+<a class="navbar-brand fw-bold" href="${ctx}/"><img src="${ctx}/images/rogoma-ku.png"alt="マルシェオンライン"class="logo-img"></a>
         <div class="d-flex align-items-center gap-2">
 
            <a class="btn btn-outline-primary btn-sm"
@@ -83,7 +83,7 @@
 
 <!-- バナー -->
 <section class="hero py-5">
-    <div class="container text-center py-4">
+	<div class="container text-center py-4">
         <h1 class="display-5 fw-bold">旬の味を、お手元に。</h1>
         <p class="lead mb-4">ちいさなお店のこだわり商品が集まるオンラインマルシェ</p>
         <a href="${ctx}/products" class="btn btn-accent btn-lg">商品一覧を見る</a>
@@ -114,7 +114,7 @@
             <div class="col">
                 <div class="card h-100 shadow-sm">
                     <c:if test="${not empty p.imagePath}">
-                        <img src="${ctx}/${p.imagePath}" class="card-img-top" alt="<c:out value='${p.productName}'/>" style="height: 220px; object-fit: cover;" onerror="this.style.display='none'">
+                        <img src="${ctx}/${p.imagePath}" class="card-img-top" alt="<c:out value='${p.productName}'/>" style="height: 220px; object-fit: contain; padding: 8px;" onerror="this.style.display='none'">
                     </c:if>
                     <div class="card-body d-flex flex-column">
                         <h5 class="card-title fw-bold fs-6"><c:out value="${p.productName}"/></h5>
