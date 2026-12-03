@@ -2,16 +2,18 @@ package com.marche.controller;
 
 import java.io.IOException;
 
-import jakarta.servlet.RequestDispatcher;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
+import javax.servlet.RequestDispatcher;
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 @WebServlet("/mypage")
 public class MyPageServlet extends HttpServlet {
+
+    private static final long serialVersionUID = 1L;
 
     @Override
     protected void doGet(HttpServletRequest request,
@@ -21,7 +23,7 @@ public class MyPageServlet extends HttpServlet {
         HttpSession session = request.getSession(false);
 
         if (session == null ||
-                session.getAttribute("loginUser") == null) {
+            session.getAttribute("loginUser") == null) {
 
             response.sendRedirect(
                     request.getContextPath() + "/login");
