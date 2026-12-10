@@ -185,7 +185,7 @@
                     <div class="menu-icon">👤</div>
                     <h5 class="mt-3">会員情報変更</h5>
                     <p class="text-muted">
-                        登録情報を変更
+                        登録情報の変更
                     </p>
                 </div>
             </a>
