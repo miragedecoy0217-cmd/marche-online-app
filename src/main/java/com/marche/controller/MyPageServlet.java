@@ -4,13 +4,16 @@ import java.io.IOException;
 
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
+<<<<<<< HEAD
+=======
 import javax.servlet.annotation.WebServlet;
+>>>>>>> branch 'master' of https://github.com/miragedecoy0217-cmd/marche-online-app.git
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
-@WebServlet("/mypage")
+@javax.servlet.annotation.WebServlet("/mypage")
 public class MyPageServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
