@@ -224,6 +224,105 @@ public class ProductDAO {
             return rs.getInt(1);
         }
     }
+
+    // =====================================================================
+    // 追加：管理側（No.29 在庫管理）検索・絞り込み・並び替え
+    // =====================================================================
+
+    /**
+     * 在庫管理用：条件で絞り込んだ商品をページ単位で取得する。
+     *
+     * @param keyword    商品名の一部、または商品ID（null・空文字なら条件に使わない）
+     * @param categoryId カテゴリID（nullなら条件に使わない）
+     * @param filter     "alert" = 在庫が lowStock 以下（売り切れ含む）、"out" = 売り切れのみ、それ以外 = すべて
+     * @param sort       "stock" = 在庫が少ない順、それ以外 = ID順
+     * @param lowStock   「残りわずか」とみなす在庫数
+     */
+    public List<Product> searchForStock(String keyword, Integer categoryId, String filter,
+                                        String sort, int lowStock, int page, int pageSize)
+            throws SQLException {
+
+        StringBuilder sql = new StringBuilder("SELECT " + COLUMNS
+                + " FROM products WHERE is_deleted = false");
+        List<Object> params = new ArrayList<>();
+        appendStockConditions(sql, params, keyword, categoryId, filter, lowStock);
+
+        // 並び順は決まった2種類からだけ選ぶ（画面から来た文字をSQLに入れない）
+        if ("stock".equals(sort)) {
+            sql.append(" ORDER BY stock_count ASC, product_id");
+        } else {
+            sql.append(" ORDER BY product_id");
+        }
+        sql.append(" LIMIT ? OFFSET ?");
+
+        int safePage = Math.max(page, 1);
+        params.add(pageSize);
+        params.add((long) (safePage - 1) * pageSize);
+
+        List<Product> list = new ArrayList<>();
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql.toString())) {
+
+            bind(pstmt, params);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        }
+        return list;
+    }
+
+    /**
+     * 在庫管理用：searchForStock() と同じ条件での総件数。
+     */
+    public int countForStock(String keyword, Integer categoryId, String filter, int lowStock)
+            throws SQLException {
+
+        StringBuilder sql = new StringBuilder(
+                "SELECT COUNT(*) FROM products WHERE is_deleted = false");
+        List<Object> params = new ArrayList<>();
+        appendStockConditions(sql, params, keyword, categoryId, filter, lowStock);
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql.toString())) {
+
+            bind(pstmt, params);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
+    }
+
+    /**
+     * 在庫管理用：売り切れ・残りわずかの件数（検索条件に関係なく全商品で数える）。
+     *
+     * @return [0] = 売り切れの件数、[1] = 残りわずか（1〜lowStock個）の件数
+     */
+    public int[] countStockAlerts(int lowStock) throws SQLException {
+        String sql = "SELECT "
+                + "COUNT(*) FILTER (WHERE stock_count <= 0) AS out_count, "
+                + "COUNT(*) FILTER (WHERE stock_count BETWEEN 1 AND ?) AS low_count "
+                + "FROM products WHERE is_deleted = false";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, lowStock);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                rs.next();
+                return new int[] { rs.getInt("out_count"), rs.getInt("low_count") };
+            }
+        }
+    }
+
+    // =====================================================================
+
     /**
      * トップページ用：新着商品（登録が新しい順）を取得する。
      *
@@ -249,6 +348,7 @@ public class ProductDAO {
         }
         return list;
     }
+
     /**
      * 商品を新規登録する。
      * imagePath が null の場合は画像なしとして登録する。
@@ -334,6 +434,37 @@ public class ProductDAO {
             String pattern = "%" + escapeLike(keyword.trim()) + "%";
             params.add(pattern);
             params.add(pattern);
+        }
+    }
+
+    /**
+     * 在庫管理用の検索条件をSQLとパラメータ一覧に追加する。
+     * キーワードは商品名の部分一致。数字だけのときは商品IDの一致でも探す。
+     */
+    private void appendStockConditions(StringBuilder sql, List<Object> params,
+                                       String keyword, Integer categoryId,
+                                       String filter, int lowStock) {
+        if (categoryId != null) {
+            sql.append(" AND category_id = ?");
+            params.add(categoryId);
+        }
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            String k = keyword.trim();
+            String pattern = "%" + escapeLike(k) + "%";
+            if (k.matches("\\d{1,9}")) {
+                sql.append(" AND (product_name ILIKE ? ESCAPE '\\' OR product_id = ?)");
+                params.add(pattern);
+                params.add(Integer.valueOf(k));
+            } else {
+                sql.append(" AND product_name ILIKE ? ESCAPE '\\'");
+                params.add(pattern);
+            }
+        }
+        if ("alert".equals(filter)) {
+            sql.append(" AND stock_count <= ?");
+            params.add(lowStock);
+        } else if ("out".equals(filter)) {
+            sql.append(" AND stock_count <= 0");
         }
     }
 
