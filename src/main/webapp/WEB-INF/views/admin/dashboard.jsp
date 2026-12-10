@@ -17,6 +17,7 @@
     .summary-card.month { border-left-color: #0d6efd; }
     .table-scroll { max-height: 360px; overflow-y: auto; }
   </style>
+  <link href="${pageContext.request.contextPath}/css/admin.css" rel="stylesheet">
 </head>
 <body>
 
