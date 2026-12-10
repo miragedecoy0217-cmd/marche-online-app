@@ -109,6 +109,7 @@
             </a>
         </div>
 
+<%--
         <h3 class="fw-bold mt-5 mb-3">
     最近の注文
 </h3>
@@ -177,7 +178,7 @@
     </c:otherwise>
 
 </c:choose>
-
+--%>
         <div class="col-md-4">
             <a href="${ctx}/member/edit"
                class="text-decoration-none">
@@ -185,7 +186,7 @@
                     <div class="menu-icon">👤</div>
                     <h5 class="mt-3">会員情報変更</h5>
                     <p class="text-muted">
-                        登録情報を変更
+                        登録情報の変更
                     </p>
                 </div>
             </a>
