@@ -1,0 +1,77 @@
+/* =====================================================================
+   管理画面 共通スタイル（admin.css）
+   目的：PCの前で長時間作業する事務スタッフの目の疲れを減らす
+   置き場所：src/main/webapp/css/admin.css
+   読み込み：各管理画面JSPの </head> の直前（Bootstrap と各画面の <style> より後）
+   ===================================================================== */
+
+:root {
+    /* 文字：少し大きく、日本語が読みやすい書体に */
+    --bs-body-font-family: "Segoe UI", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+    --bs-body-line-height: 1.7;
+
+    /* 色：真っ白・真っ黒を避けて、まぶしさを抑える */
+    --admin-page-bg: #e9edf1;              /* ページの背景（やや暗めのグレー） */
+    --bs-body-bg: #fbfbfc;                 /* カード・表の背景（真っ白より少し落とす） */
+    --bs-white-rgb: 251, 251, 252;         /* bg-white クラスも同じ色に */
+    --bs-body-color: #23272b;              /* 本文（真っ黒より少しやわらかく） */
+    --bs-secondary-color: #50575e;         /* 補足文字（text-muted）を読める濃さに */
+    --bs-border-color: #cfd5db;
+}
+
+/* ブラウザの文字サイズ設定を生かしたまま、全体を約1割大きく（16px → 17px） */
+html {
+    font-size: 106.25%;
+}
+
+body {
+    background-color: var(--admin-page-bg);
+    color: var(--bs-body-color);
+    letter-spacing: 0.02em;
+}
+
+/* 小さい文字が小さくなりすぎないように */
+.small,
+small {
+    font-size: 0.9em;
+}
+
+/* ---------- 表：行を追いやすく ---------- */
+.table > :not(caption) > * > * {
+    padding: 0.7rem 0.8rem;
+}
+
+/* 1行おきにうっすら色をつけて、横に目で追うときに行がずれないように */
+.table > tbody > tr:nth-of-type(even) > * {
+    --bs-table-bg-type: rgba(0, 0, 0, 0.025);
+}
+
+/* 金額・件数は桁がそろう数字で表示 */
+.table td.text-end,
+.table th.text-end {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 操作しやすさ ---------- */
+
+/* キーボード操作中の位置がはっきり分かるように */
+:focus-visible {
+    outline: 3px solid #3b7bc4;
+    outline-offset: 2px;
+}
+
+/* ボタンを少し押しやすく */
+.btn-sm {
+    padding: 0.35rem 0.75rem;
+}
+
+/* 動きが苦手な人の設定（OSの「視差効果を減らす」など）を尊重 */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+    .menu-card:hover {
+        transform: none;
+    }
+}
