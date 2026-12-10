@@ -17,7 +17,8 @@
       在庫管理
       <small class="text-muted fs-6">${filtered ? '該当' : '全'} ${total} 件</small>
     </h1>
-    <div>
+    <div class="d-flex gap-2">
+      <a href="${ctx}/admin/stock/import" class="btn btn-primary">CSVで一括更新</a>
       <a href="${ctx}/admin/top" class="btn btn-outline-secondary">ダッシュボードへ</a>
     </div>
   </div>
