@@ -82,9 +82,7 @@
     <div class="user-box p-4 mb-5">
 
         <h4>
-            ようこそ
-            <c:out value="${loginUser.name}" />
-            さん
+            ようこそユーザーさん
         </h4>
 
         <p class="mb-0 text-muted">
@@ -109,76 +107,7 @@
             </a>
         </div>
 
-<%--
-        <h3 class="fw-bold mt-5 mb-3">
-    最近の注文
-</h3>
 
-<c:choose>
-
-    <c:when test="${not empty orderList}">
-
-        <table class="table table-striped">
-
-            <thead>
-            <tr>
-                <th>注文番号</th>
-                <th>注文日</th>
-                <th>金額</th>
-            </tr>
-            </thead>
-
-            <tbody>
-
-            <c:forEach var="order"
-                       items="${orderList}">
-
-                <tr>
-
-                    <td>${order.orderId}</td>
-
-                    <td>
-                        ${order.orderDate}
-                    </td>
-
-                    <td>
-                        <fmt:formatNumber
-                            value="${order.totalAmount}"
-                            pattern="#,##0"/>
-                        円
-                    </td>
-
-                </tr>
-
-            </c:forEach>
-
-            </tbody>
-
-        </table>
-
-        <div class="text-end">
-
-            <a href="${ctx}/order/history"
-               class="btn btn-outline-primary">
-
-                すべての注文履歴を見る
-
-            </a>
-
-        </div>
-
-    </c:when>
-
-    <c:otherwise>
-
-        <div class="alert alert-info">
-            注文履歴はありません。
-        </div>
-
-    </c:otherwise>
-
-</c:choose>
---%>
         <div class="col-md-4">
             <a href="${ctx}/member/edit"
                class="text-decoration-none">
