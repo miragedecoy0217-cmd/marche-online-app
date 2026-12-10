@@ -83,6 +83,81 @@ body{
     font-weight:bold;
 }
 
+/* ===== 印刷用スタイル ===== */
+@page{
+    size:A4;
+    margin:15mm;
+}
+
+@media print{
+
+    /* 背景色・影を消して白い紙に合わせる */
+    body{
+        background:#fff;
+        font-size:11pt;
+    }
+
+    .container{
+        max-width:100%;
+        margin:0 !important;
+        padding:0;
+    }
+
+    .product-image-card,
+    .product-info-card,
+    .description-card,
+    .review-card{
+        box-shadow:none;
+        border:1px solid #ccc;
+        border-radius:4px;
+    }
+
+    /* 紙の幅でも画像と商品情報を横並びにする */
+    .product-row{
+        display:flex;
+        flex-wrap:nowrap;
+    }
+    .product-image-col,
+    .product-info-col{
+        flex:0 0 50%;
+        max-width:50%;
+    }
+
+    /* 画像が1ページを占領しないように高さを抑える */
+    .product-image{
+        height:auto;
+        max-height:8cm;
+        padding:8px;
+    }
+
+    .product-info-card h1{
+        font-size:18pt;
+    }
+
+    .product-price{
+        font-size:16pt;
+        print-color-adjust:exact;
+        -webkit-print-color-adjust:exact;
+    }
+
+    .description-card{
+        margin-top:1rem !important;
+    }
+
+    /* 途中でページが切れないようにする */
+    .product-row,
+    .description-card,
+    .review-card{
+        break-inside:avoid;
+        page-break-inside:avoid;
+    }
+
+    h2{
+        break-after:avoid;
+        page-break-after:avoid;
+    }
+}
+
 </style>
 
 </head>
@@ -91,19 +166,29 @@ body{
 
 <div class="container my-5">
 
-    <!-- 戻るボタン -->
-    <div class="mb-4">
+    <!-- 印刷時だけ表示するヘッダー -->
+    <div class="d-none d-print-block mb-3 pb-2 border-bottom">
+        マルシェオンライン 商品情報
+    </div>
+
+    <!-- 戻るボタン・印刷ボタン（印刷時は非表示） -->
+    <div class="mb-4 d-flex justify-content-between d-print-none">
         <a href="${pageContext.request.contextPath}/products"
            class="btn btn-outline-secondary">
             ← 商品一覧へ戻る
         </a>
+        <button type="button"
+                class="btn btn-outline-secondary"
+                onclick="window.print()">
+            このページを印刷
+        </button>
     </div>
 
     <!-- 商品詳細 -->
-    <div class="row g-4">
+    <div class="row g-4 product-row">
 
         <!-- 左：商品画像 -->
-        <div class="col-lg-7">
+        <div class="col-lg-7 product-image-col">
 
             <div class="product-image-card">
 
@@ -120,7 +205,7 @@ body{
         </div>
 
         <!-- 右：商品情報 -->
-        <div class="col-lg-5">
+        <div class="col-lg-5 product-info-col">
 
             <div class="product-info-card p-4 h-100">
 
@@ -148,9 +233,10 @@ body{
                     発送予定日：2～3営業日以内
                 </div>
 
-                <!-- カート -->
+                <!-- カート（印刷時は非表示） -->
                 <form action="${pageContext.request.contextPath}/cart"
-                      method="post">
+                      method="post"
+                      class="d-print-none">
 
                     <input type="hidden"
                            name="productId"
@@ -193,19 +279,20 @@ body{
             レビュー（${reviews.size()}件）
         </h2>
 
-        <!-- 投稿結果のメッセージ -->
+        <!-- 投稿結果のメッセージ（印刷時は非表示） -->
         <c:if test="${not empty reviewMessage}">
-            <div class="alert alert-success">
+            <div class="alert alert-success d-print-none">
                 <c:out value="${reviewMessage}" />
             </div>
         </c:if>
         <c:if test="${not empty reviewError}">
-            <div class="alert alert-danger">
+            <div class="alert alert-danger d-print-none">
                 <c:out value="${reviewError}" />
             </div>
         </c:if>
 
-        <!-- 投稿フォーム（購入済みで配達完了、かつ未レビューの人だけ） -->
+        <!-- 投稿フォーム（購入済みで配達完了、かつ未レビューの人だけ／印刷時は非表示） -->
+        <div class="d-print-none">
         <c:choose>
             <c:when test="${canReview}">
                 <div class="review-form-card p-4 mb-4">
@@ -270,6 +357,7 @@ body{
                 </div>
             </c:otherwise>
         </c:choose>
+        </div>
 
         <!-- レビュー一覧 -->
         <c:if test="${empty reviews}">
