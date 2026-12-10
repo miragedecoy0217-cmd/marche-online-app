@@ -13,6 +13,7 @@
     .menu-card { transition: transform 0.15s ease, box-shadow 0.15s ease; border-top: 4px solid #0d6efd; }
     .menu-card:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .1) !important; }
     .summary-card { border-left: 5px solid #198754; }
+    .summary-card.yesterday { border-left-color: #fd7e14; }
     .summary-card.month { border-left-color: #0d6efd; }
     .table-scroll { max-height: 360px; overflow-y: auto; }
   </style>
@@ -99,17 +100,43 @@
         <div class="alert alert-danger"><c:out value="${salesError}"/></div>
       </c:if>
 
+      <!-- サマリー：昨日（前日比つき）・本日・今月 -->
       <div class="row g-3 mb-4">
-        <div class="col-md-6">
-          <div class="card border-0 shadow-sm summary-card">
+        <div class="col-md-4">
+          <div class="card h-100 border-0 shadow-sm summary-card yesterday">
             <div class="card-body">
-              <div class="text-muted small fw-bold mb-1">本日の売上金額（注文件数：${todayOrders}件）</div>
+              <div class="text-muted small fw-bold mb-1">
+                昨日の売上（<c:out value="${yesterdayLabel}"/>・注文件数：${yesterdayOrders}件）
+              </div>
+              <div class="h3 fw-bold mb-1">&yen;<fmt:formatNumber value="${yesterdayAmount}" pattern="#,##0"/></div>
+              <div class="small">
+                前日比：
+                <c:choose>
+                  <c:when test="${empty yesterdayDiffRate}">
+                    <span class="text-muted">比較データなし</span>
+                  </c:when>
+                  <c:when test="${yesterdayDiffRate >= 0}">
+                    <span class="text-success fw-bold">▲ <fmt:formatNumber value="${yesterdayDiffRate}" pattern="0.0"/>%</span>
+                  </c:when>
+                  <c:otherwise>
+                    <span class="text-danger fw-bold">▼ <fmt:formatNumber value="${-yesterdayDiffRate}" pattern="0.0"/>%</span>
+                  </c:otherwise>
+                </c:choose>
+                <span class="text-muted">（一昨日 &yen;<fmt:formatNumber value="${dayBeforeAmount}" pattern="#,##0"/>）</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card h-100 border-0 shadow-sm summary-card">
+            <div class="card-body">
+              <div class="text-muted small fw-bold mb-1">本日の売上・途中経過（注文件数：${todayOrders}件）</div>
               <div class="h3 fw-bold text-success mb-0">&yen;<fmt:formatNumber value="${todayAmount}" pattern="#,##0"/></div>
             </div>
           </div>
         </div>
-        <div class="col-md-6">
-          <div class="card border-0 shadow-sm summary-card month">
+        <div class="col-md-4">
+          <div class="card h-100 border-0 shadow-sm summary-card month">
             <div class="card-body">
               <div class="text-muted small fw-bold mb-1">今月の売上金額（注文件数：${monthOrders}件）</div>
               <div class="h3 fw-bold text-primary mb-0">&yen;<fmt:formatNumber value="${monthAmount}" pattern="#,##0"/></div>
@@ -118,7 +145,42 @@
         </div>
       </div>
 
+      <!-- CSVのリンク（期間をパラメータとして引き継ぐ） -->
+      <c:url var="dailyCsvUrl" value="/admin/sales/csv">
+        <c:param name="type" value="daily"/><c:param name="from" value="${from}"/><c:param name="to" value="${to}"/>
+      </c:url>
+      <c:url var="monthlyCsvUrl" value="/admin/sales/csv">
+        <c:param name="type" value="monthly"/><c:param name="from" value="${from}"/><c:param name="to" value="${to}"/>
+      </c:url>
+      <c:url var="categoryCsvUrl" value="/admin/sales/csv">
+        <c:param name="type" value="category"/><c:param name="from" value="${from}"/><c:param name="to" value="${to}"/>
+      </c:url>
+      <c:url var="productCsvUrl" value="/admin/sales/csv">
+        <c:param name="type" value="product"/><c:param name="from" value="${from}"/><c:param name="to" value="${to}"/>
+      </c:url>
+
       <div class="card border-0 shadow-sm">
+        <!-- 期間指定 -->
+        <div class="card-body border-bottom pb-3">
+          <form method="get" action="${pageContext.request.contextPath}/admin/top" class="row g-2 align-items-end">
+            <div class="col-auto">
+              <label for="from" class="form-label small fw-bold mb-1">開始日</label>
+              <input type="date" id="from" name="from" class="form-control form-control-sm" value="<c:out value='${from}'/>" required>
+            </div>
+            <div class="col-auto">
+              <label for="to" class="form-label small fw-bold mb-1">終了日</label>
+              <input type="date" id="to" name="to" class="form-control form-control-sm" value="<c:out value='${to}'/>" required>
+            </div>
+            <div class="col-auto">
+              <button type="submit" class="btn btn-primary btn-sm">この期間で表示</button>
+              <a href="${pageContext.request.contextPath}/admin/top" class="btn btn-outline-secondary btn-sm">直近30日に戻す</a>
+            </div>
+          </form>
+          <div class="small text-muted mt-2">
+            対象期間：<c:out value="${from}"/> 〜 <c:out value="${to}"/>（下の表とCSVに反映されます）
+          </div>
+        </div>
+
         <div class="card-header bg-white pt-3 pb-0 border-bottom-0">
           <ul class="nav nav-tabs" id="salesTab" role="tablist">
             <li class="nav-item" role="presentation"><button class="nav-link active fw-bold" id="daily-tab" data-bs-toggle="tab" data-bs-target="#daily-pane" type="button" role="tab">日次売上</button></li>
@@ -132,7 +194,7 @@
             <div class="tab-pane fade show active" id="daily-pane" role="tabpanel">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="text-muted small">日ごとの注文件数・売上合計のプレビュー</span>
-                <a href="${pageContext.request.contextPath}/admin/sales/csv?type=daily" class="btn btn-success btn-sm fw-bold">📥 日次売上 CSVダウンロード</a>
+                <a href="${dailyCsvUrl}" class="btn btn-success btn-sm fw-bold">📥 日次売上 CSVダウンロード</a>
               </div>
               <div class="table-responsive table-scroll">
                 <table class="table table-hover align-middle mb-0">
@@ -141,7 +203,7 @@
                     <c:forEach var="s" items="${dailySales}">
                       <tr><td><c:out value="${s.label}"/></td><td class="text-end">${s.orderCount} 件</td><td class="text-end fw-bold">&yen;<fmt:formatNumber value="${s.totalSales}" pattern="#,##0"/></td></tr>
                     </c:forEach>
-                    <c:if test="${empty dailySales}"><tr><td colspan="3" class="text-center text-muted py-4">データがありません</td></tr></c:if>
+                    <c:if test="${empty dailySales}"><tr><td colspan="3" class="text-center text-muted py-4">この期間のデータはありません</td></tr></c:if>
                   </tbody>
                 </table>
               </div>
@@ -149,7 +211,7 @@
             <div class="tab-pane fade" id="monthly-pane" role="tabpanel">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="text-muted small">月ごとの注文件数・売上合計のプレビュー</span>
-                <a href="${pageContext.request.contextPath}/admin/sales/csv?type=monthly" class="btn btn-success btn-sm fw-bold">📥 月次売上 CSVダウンロード</a>
+                <a href="${monthlyCsvUrl}" class="btn btn-success btn-sm fw-bold">📥 月次売上 CSVダウンロード</a>
               </div>
               <div class="table-responsive table-scroll">
                 <table class="table table-hover align-middle mb-0">
@@ -158,7 +220,7 @@
                     <c:forEach var="s" items="${monthlySales}">
                       <tr><td><c:out value="${s.label}"/></td><td class="text-end">${s.orderCount} 件</td><td class="text-end fw-bold">&yen;<fmt:formatNumber value="${s.totalSales}" pattern="#,##0"/></td></tr>
                     </c:forEach>
-                    <c:if test="${empty monthlySales}"><tr><td colspan="3" class="text-center text-muted py-4">データがありません</td></tr></c:if>
+                    <c:if test="${empty monthlySales}"><tr><td colspan="3" class="text-center text-muted py-4">この期間のデータはありません</td></tr></c:if>
                   </tbody>
                 </table>
               </div>
@@ -167,7 +229,7 @@
             <div class="tab-pane fade" id="category-pane" role="tabpanel">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="text-muted small">商品カテゴリ別の販売実績プレビュー</span>
-                <a href="${pageContext.request.contextPath}/admin/sales/csv?type=category" class="btn btn-success btn-sm fw-bold">📥 カテゴリ別売上 CSVダウンロード</a>
+                <a href="${categoryCsvUrl}" class="btn btn-success btn-sm fw-bold">📥 カテゴリ別売上 CSVダウンロード</a>
               </div>
               <div class="table-responsive table-scroll">
                 <table class="table table-hover align-middle mb-0">
@@ -176,7 +238,7 @@
                     <c:forEach var="s" items="${categorySales}">
                       <tr><td><c:out value="${s.label}"/></td><td class="text-end">${s.orderCount} 件</td><td class="text-end">${s.totalQty} 個</td><td class="text-end fw-bold">&yen;<fmt:formatNumber value="${s.totalSales}" pattern="#,##0"/></td></tr>
                     </c:forEach>
-                    <c:if test="${empty categorySales}"><tr><td colspan="4" class="text-center text-muted py-4">データがありません</td></tr></c:if>
+                    <c:if test="${empty categorySales}"><tr><td colspan="4" class="text-center text-muted py-4">この期間のデータはありません</td></tr></c:if>
                   </tbody>
                 </table>
               </div>
@@ -185,7 +247,7 @@
             <div class="tab-pane fade" id="product-pane" role="tabpanel">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="text-muted small">商品ごとの販売実績プレビュー</span>
-                <a href="${pageContext.request.contextPath}/admin/sales/csv?type=product" class="btn btn-success btn-sm fw-bold">📥 商品別売上 CSVダウンロード</a>
+                <a href="${productCsvUrl}" class="btn btn-success btn-sm fw-bold">📥 商品別売上 CSVダウンロード</a>
               </div>
               <div class="table-responsive table-scroll">
                 <table class="table table-hover align-middle mb-0">
@@ -194,7 +256,7 @@
                     <c:forEach var="s" items="${productSales}">
                       <tr><td><c:out value="${s.label}"/></td><td class="text-end">${s.orderCount} 件</td><td class="text-end">${s.totalQty} 個</td><td class="text-end fw-bold">&yen;<fmt:formatNumber value="${s.totalSales}" pattern="#,##0"/></td></tr>
                     </c:forEach>
-                    <c:if test="${empty productSales}"><tr><td colspan="4" class="text-center text-muted py-4">データがありません</td></tr></c:if>
+                    <c:if test="${empty productSales}"><tr><td colspan="4" class="text-center text-muted py-4">この期間のデータはありません</td></tr></c:if>
                   </tbody>
                 </table>
               </div>
