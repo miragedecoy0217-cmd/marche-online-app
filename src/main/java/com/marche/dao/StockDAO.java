@@ -8,9 +8,11 @@ import java.sql.Timestamp;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 
 import com.marche.model.StockHistory;
+import com.marche.model.StockImportRow;
 import com.marche.util.DBConnection;
 
 /**
@@ -209,6 +211,37 @@ public class StockDAO {
                     conn.rollback();
                 }
                 return ok;
+
+            } catch (SQLException | RuntimeException e) {
+                conn.rollback();
+                throw e;
+            }
+        }
+    }
+
+    /**
+     * CSV一括更新用：複数の商品の在庫を、1つのトランザクションでまとめて調整する。
+     * 1行ずつ adjustment として履歴に残す。1件でも失敗したら、全部取り消す（全部か、ゼロか）。
+     * 行のロックは商品ID順にとる（ほかの処理とロックの順番がぶつかりにくくするため）。
+     *
+     * @return すべて更新できたら true。1件でも更新できなければ false（何も変わらない）
+     */
+    public boolean adjustAll(List<StockImportRow> rows, int adminId) throws SQLException {
+        List<StockImportRow> sorted = new ArrayList<>(rows);
+        sorted.sort(Comparator.comparingInt(StockImportRow::getProductId));
+
+        try (Connection conn = DBConnection.getConnection()) {
+            conn.setAutoCommit(false);
+
+            try {
+                for (StockImportRow r : sorted) {
+                    if (!adjustTo(conn, r.getProductId(), r.getNewStock(), adminId)) {
+                        conn.rollback();
+                        return false;
+                    }
+                }
+                conn.commit();
+                return true;
 
             } catch (SQLException | RuntimeException e) {
                 conn.rollback();
