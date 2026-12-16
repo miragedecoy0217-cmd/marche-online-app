@@ -18,6 +18,8 @@
     .table-scroll { max-height: 360px; overflow-y: auto; }
   </style>
   <link href="${pageContext.request.contextPath}/css/admin.css" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
@@ -188,6 +190,7 @@
             <li class="nav-item" role="presentation"><button class="nav-link fw-bold" id="monthly-tab" data-bs-toggle="tab" data-bs-target="#monthly-pane" type="button" role="tab">月次売上</button></li>
             <li class="nav-item" role="presentation"><button class="nav-link fw-bold" id="category-tab" data-bs-toggle="tab" data-bs-target="#category-pane" type="button" role="tab">カテゴリ別売上</button></li>
             <li class="nav-item" role="presentation"><button class="nav-link fw-bold" id="product-tab" data-bs-toggle="tab" data-bs-target="#product-pane" type="button" role="tab">商品別売上</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link fw-bold"id="graph-tab"data-bs-toggle="tab"data-bs-target="#graph-pane"type="button"role="tab">グラフ分析</button></li>
           </ul>
         </div>
         <div class="card-body p-4">
@@ -263,11 +266,80 @@
               </div>
             </div>
 
+            <div class="tab-pane fade" id="graph-pane" role="tabpanel">
+              <div class="card border-0 shadow-sm">
+              <div class="card-body">
+
+            <h5 class="fw-bold mb-3">グラフ分析</h5>
+
+            <select id="graphType" class="form-select mb-3">
+                <option value="daily">日次売上グラフ</option>
+                <option value="monthly">月次売上グラフ</option>
+                <option value="category">カテゴリ別売上グラフ</option>
+                <option value="product">商品別売上グラフ</option>
+            </select>
+
+            <canvas id="analysisChart"></canvas>
+
+        </div>
+    </div>
+
+</div>
+
           </div>
         </div>
       </div>
     </c:if>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+const monthlyLabels = [
+<c:forEach var="s" items="${monthlySales}">
+    '${s.label}',
+</c:forEach>
+];
+
+const monthlyData = [
+<c:forEach var="s" items="${monthlySales}">
+    ${s.totalSales},
+</c:forEach>
+];
+
+const ctx = document.getElementById('analysisChart');
+
+if(ctx){
+
+    new Chart(ctx, {
+        type: 'bar',
+
+        data: {
+            labels: monthlyLabels,
+
+            datasets: [{
+                label: '月次売上',
+
+                data: monthlyData,
+
+                backgroundColor: '#0d6efd'
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            plugins: {
+                title: {
+                    display: true,
+                    text: '月次売上グラフ'
+                }
+            }
+        }
+    });
+}
+
+</script>
+
 </body>
 </html>
