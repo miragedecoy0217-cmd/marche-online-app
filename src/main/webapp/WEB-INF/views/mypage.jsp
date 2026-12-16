@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fmt"uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 
@@ -81,9 +81,7 @@
     <!-- ユーザー情報 -->
     <div class="user-box p-4 mb-5">
 
-        <h4>
-            ようこそユーザーさん
-        </h4>
+        <h4>ようこそ <c:out value="${sessionScope.loginUser.name}"/> さん</h4>
 
         <p class="mb-0 text-muted">
             お買い物をお楽しみください。
