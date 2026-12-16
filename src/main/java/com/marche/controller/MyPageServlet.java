@@ -42,10 +42,22 @@ public class MyPageServlet extends HttpServlet {
         String pathInfo = request.getPathInfo();
 
         if (pathInfo == null || "/".equals(pathInfo)) {
-            request.getRequestDispatcher("/WEB-INF/views/mypage.jsp")
-                    .forward(request, response);
-            return;
+
+        OrderDAO orderDAO = new OrderDAO();
+
+        List<Order> orderList =
+            orderDAO.findByUserIdWithDetails(user.getUser_id());
+
+        if (orderList.size() > 5) {
+        orderList = orderList.subList(0, 5);
         }
+
+    request.setAttribute("orderList", orderList);
+
+    request.getRequestDispatcher("/WEB-INF/views/mypage.jsp")
+            .forward(request, response);
+    return;
+}
 
         String[] parts = pathInfo.substring(1).split("/");
         if (!"orders".equals(parts[0]) || parts.length > 2) {
