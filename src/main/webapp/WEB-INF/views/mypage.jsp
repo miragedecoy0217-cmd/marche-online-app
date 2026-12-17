@@ -69,7 +69,7 @@
             <a href="${ctx}/logout" class="btn btn-danger">
                 ログアウト
             </a>
-       v </div>
+        </div>
 
     </div>
 </nav>

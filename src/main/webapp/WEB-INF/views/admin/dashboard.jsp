@@ -1,6 +1,6 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -16,9 +16,38 @@
     .summary-card.yesterday { border-left-color: #fd7e14; }
     .summary-card.month { border-left-color: #0d6efd; }
     .table-scroll { max-height: 360px; overflow-y: auto; }
+
+    @media print {
+      body { background: #fff; }
+
+      /* 印刷しないもの */
+      body > nav,
+      .container.py-4 > .card:first-child,
+      .container.py-4 > h2,
+      .row:has(.menu-card),
+      form,
+      .card-header,
+      .tab-pane > .d-flex,
+      #graphType { display: none !important; }
+
+      /* 一番上の見出し */
+      .container.py-4::before { content: "マルシェオンライン 売上情報"; display: block; margin-bottom: 12px; }
+
+      /* 開いているタブの名前 */
+      #daily-pane::before { content: "日次売上"; font-weight: bold; }
+      #monthly-pane::before { content: "月次売上"; font-weight: bold; }
+      #category-pane::before { content: "カテゴリ別売上"; font-weight: bold; }
+      #product-pane::before { content: "商品別売上"; font-weight: bold; }
+
+      /* 見た目の調整 */
+      .row:has(.summary-card) > * { flex: 0 0 auto; width: 33.333%; }
+      .card { box-shadow: none !important; }
+      .table-scroll { max-height: none; overflow: visible; }
+      .table-scroll .sticky-top { position: static; }
+      #analysisChart { max-width: 100% !important; height: auto !important; }
+    }
   </style>
   <link href="${pageContext.request.contextPath}/css/admin.css" rel="stylesheet">
-
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -108,9 +137,7 @@
         <div class="col-md-4">
           <div class="card h-100 border-0 shadow-sm summary-card yesterday">
             <div class="card-body">
-              <div class="text-muted small fw-bold mb-1">
-                昨日の売上（<c:out value="${yesterdayLabel}"/>・注文件数：${yesterdayOrders}件）
-              </div>
+              <div class="text-muted small fw-bold mb-1">昨日の売上（<c:out value="${yesterdayLabel}"/>・注文件数：${yesterdayOrders}件）</div>
               <div class="h3 fw-bold mb-1">&yen;<fmt:formatNumber value="${yesterdayAmount}" pattern="#,##0"/></div>
               <div class="small">
                 前日比：
@@ -180,7 +207,7 @@
             </div>
           </form>
           <div class="small text-muted mt-2">
-            対象期間：<c:out value="${from}"/> 〜 <c:out value="${to}"/>（下の表とCSVに反映されます）
+            対象期間：<c:out value="${from}"/> 〜 <c:out value="${to}"/><span class="d-print-none">（下の表とCSVに反映されます）</span>
           </div>
         </div>
 
@@ -190,15 +217,21 @@
             <li class="nav-item" role="presentation"><button class="nav-link fw-bold" id="monthly-tab" data-bs-toggle="tab" data-bs-target="#monthly-pane" type="button" role="tab">月次売上</button></li>
             <li class="nav-item" role="presentation"><button class="nav-link fw-bold" id="category-tab" data-bs-toggle="tab" data-bs-target="#category-pane" type="button" role="tab">カテゴリ別売上</button></li>
             <li class="nav-item" role="presentation"><button class="nav-link fw-bold" id="product-tab" data-bs-toggle="tab" data-bs-target="#product-pane" type="button" role="tab">商品別売上</button></li>
-            <li class="nav-item" role="presentation"><button class="nav-link fw-bold"id="graph-tab"data-bs-toggle="tab"data-bs-target="#graph-pane"type="button"role="tab">グラフ分析</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link fw-bold" id="graph-tab" data-bs-toggle="tab" data-bs-target="#graph-pane" type="button" role="tab">グラフ分析</button></li>
           </ul>
         </div>
+
         <div class="card-body p-4">
           <div class="tab-content" id="salesTabContent">
+
+            <!-- 日次売上 -->
             <div class="tab-pane fade show active" id="daily-pane" role="tabpanel">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="text-muted small">日ごとの注文件数・売上合計のプレビュー</span>
-                <a href="${dailyCsvUrl}" class="btn btn-success btn-sm fw-bold">📥 日次売上 CSVダウンロード</a>
+                <div class="d-flex gap-2">
+                  <a href="${dailyCsvUrl}" class="btn btn-success btn-sm fw-bold">📥 日次売上 CSVダウンロード</a>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">このページを印刷</button>
+                </div>
               </div>
               <div class="table-responsive table-scroll">
                 <table class="table table-hover align-middle mb-0">
@@ -212,10 +245,15 @@
                 </table>
               </div>
             </div>
+
+            <!-- 月次売上 -->
             <div class="tab-pane fade" id="monthly-pane" role="tabpanel">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="text-muted small">月ごとの注文件数・売上合計のプレビュー</span>
-                <a href="${monthlyCsvUrl}" class="btn btn-success btn-sm fw-bold">📥 月次売上 CSVダウンロード</a>
+                <div class="d-flex gap-2">
+                  <a href="${monthlyCsvUrl}" class="btn btn-success btn-sm fw-bold">📥 月次売上 CSVダウンロード</a>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">このページを印刷</button>
+                </div>
               </div>
               <div class="table-responsive table-scroll">
                 <table class="table table-hover align-middle mb-0">
@@ -230,10 +268,14 @@
               </div>
             </div>
 
+            <!-- カテゴリ別売上 -->
             <div class="tab-pane fade" id="category-pane" role="tabpanel">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="text-muted small">商品カテゴリ別の販売実績プレビュー</span>
-                <a href="${categoryCsvUrl}" class="btn btn-success btn-sm fw-bold">📥 カテゴリ別売上 CSVダウンロード</a>
+                <div class="d-flex gap-2">
+                  <a href="${categoryCsvUrl}" class="btn btn-success btn-sm fw-bold">📥 カテゴリ別売上 CSVダウンロード</a>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">このページを印刷</button>
+                </div>
               </div>
               <div class="table-responsive table-scroll">
                 <table class="table table-hover align-middle mb-0">
@@ -248,10 +290,14 @@
               </div>
             </div>
 
+            <!-- 商品別売上 -->
             <div class="tab-pane fade" id="product-pane" role="tabpanel">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="text-muted small">商品ごとの販売実績プレビュー</span>
-                <a href="${productCsvUrl}" class="btn btn-success btn-sm fw-bold">📥 商品別売上 CSVダウンロード</a>
+                <div class="d-flex gap-2">
+                  <a href="${productCsvUrl}" class="btn btn-success btn-sm fw-bold">📥 商品別売上 CSVダウンロード</a>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">このページを印刷</button>
+                </div>
               </div>
               <div class="table-responsive table-scroll">
                 <table class="table table-hover align-middle mb-0">
@@ -266,80 +312,86 @@
               </div>
             </div>
 
+            <!-- グラフ分析 -->
             <div class="tab-pane fade" id="graph-pane" role="tabpanel">
-              <div class="card border-0 shadow-sm">
-              <div class="card-body">
-
-            <h5 class="fw-bold mb-3">グラフ分析</h5>
-
-            <select id="graphType" class="form-select mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">グラフ分析</h5>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">このページを印刷</button>
+              </div>
+              <select id="graphType" class="form-select mb-3">
                 <option value="daily">日次売上グラフ</option>
-                <option value="monthly">月次売上グラフ</option>
+                <option value="monthly" selected>月次売上グラフ</option>
                 <option value="category">カテゴリ別売上グラフ</option>
                 <option value="product">商品別売上グラフ</option>
-            </select>
-
-            <canvas id="analysisChart"></canvas>
-
-        </div>
-    </div>
-
-</div>
+              </select>
+              <canvas id="analysisChart"></canvas>
+            </div>
 
           </div>
         </div>
       </div>
     </c:if>
   </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // 画面の表から「名前」と「売上金額」を読み取る
+    function readTable(paneId) {
+      return Array.from(document.querySelectorAll('#' + paneId + ' tbody tr'))
+        .filter(tr => tr.cells.length > 1)
+        .map(tr => ({
+          label: tr.cells[0].textContent.trim(),
+          value: Number(tr.cells[tr.cells.length - 1].textContent.replace(/[^0-9-]/g, ''))
+        }));
+    }
 
-<script>
+    const byDate = (a, b) => a.label.localeCompare(b.label);
+    const bySales = (a, b) => b.value - a.value;
 
-const monthlyLabels = [
-<c:forEach var="s" items="${monthlySales}">
-    '${s.label}',
-</c:forEach>
-];
+    const settings = {
+      daily:    { pane: 'daily-pane',    type: 'line', title: '日次売上グラフ',       sort: byDate },
+      monthly:  { pane: 'monthly-pane',  type: 'bar',  title: '月次売上グラフ',       sort: byDate },
+      category: { pane: 'category-pane', type: 'pie',  title: 'カテゴリ別売上グラフ', sort: bySales },
+      product:  { pane: 'product-pane',  type: 'bar',  title: '商品別売上 上位10件',  sort: bySales, top: 10, horizontal: true }
+    };
 
-const monthlyData = [
-<c:forEach var="s" items="${monthlySales}">
-    ${s.totalSales},
-</c:forEach>
-];
+    const ctx = document.getElementById('analysisChart');
+    const select = document.getElementById('graphType');
+    let chart;
 
-const ctx = document.getElementById('analysisChart');
+    function drawChart() {
+      const s = settings[select.value];
+      let rows = readTable(s.pane).sort(s.sort);
+      if (s.top) rows = rows.slice(0, s.top);
 
-if(ctx){
-
-    new Chart(ctx, {
-        type: 'bar',
-
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: s.type,
         data: {
-            labels: monthlyLabels,
-
-            datasets: [{
-                label: '月次売上',
-
-                data: monthlyData,
-
-                backgroundColor: '#0d6efd'
-            }]
+          labels: rows.map(r => r.label),
+          datasets: [{
+            label: '売上金額（円）',
+            data: rows.map(r => r.value),
+            // 円グラフは色分けする
+            backgroundColor: s.type === 'pie'
+              ? ['#0d6efd', '#198754', '#fd7e14', '#dc3545', '#6f42c1', '#20c997', '#ffc107', '#6c757d']
+              : '#0d6efd',
+            borderColor: s.type === 'line' ? '#0d6efd' : '#fff'
+          }]
         },
-
         options: {
-            responsive: true,
-
-            plugins: {
-                title: {
-                    display: true,
-                    text: '月次売上グラフ'
-                }
-            }
+          responsive: true,
+          aspectRatio: 2,
+          indexAxis: s.horizontal ? 'y' : 'x',
+          plugins: { title: { display: true, text: s.title } }
         }
-    });
-}
+      });
+    }
 
-</script>
-
+    if (ctx && select) {
+      select.addEventListener('change', drawChart);
+      drawChart();
+    }
+  </script>
 </body>
 </html>

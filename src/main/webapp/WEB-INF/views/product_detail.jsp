@@ -265,7 +265,32 @@ body{
         </div>
 
     </div>
+<c:if test="${not empty favorites}">
+    <div class="mt-4 d-print-none">
+        <h2 class="h5 fw-bold">💖 お気に入りの商品</h2>
+        <div class="d-flex gap-3 overflow-auto pb-2">
+            <c:forEach var="f" items="${favorites}">
+                <a href="${pageContext.request.contextPath}/products/${f.productId}"
+                   class="card text-decoration-none text-dark text-center p-2 flex-shrink-0"
+                   style="width:140px;">
+                    <c:if test="${not empty f.imagePath}">
+                        <img src="${pageContext.request.contextPath}/${f.imagePath}"
+                             alt="" style="height:100px; object-fit:contain;">
+                    </c:if>
+                    <div class="small mt-2"><c:out value="${f.productName}"/></div>
+                    <div class="text-danger fw-bold">¥<fmt:formatNumber value="${f.price}" pattern="#,##0"/></div>
+                </a>
+            </c:forEach>
+        </div>
+    </div>
+</c:if>
 
+<c:if test="${not empty favoriteMessage}">
+    <div id="favPopup" class="alert alert-success shadow position-fixed bottom-0 end-0 m-3 d-print-none">
+        <c:out value="${favoriteMessage}"/>
+    </div>
+    <script>setTimeout(() => document.getElementById('favPopup').remove(), 3000);</script>
+</c:if>
     <!-- 商品説明 -->
     <div class="description-card p-4 mt-5">
 

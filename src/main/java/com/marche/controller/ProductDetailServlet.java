@@ -83,6 +83,12 @@ public class ProductDetailServlet extends HttpServlet {
 			if (loginUser != null && request.getSession().getAttribute("csrfToken") == null) {
 				request.getSession().setAttribute("csrfToken", java.util.UUID.randomUUID().toString());
 			}
+			if (loginUser != null) {
+				request.setAttribute("favorites",
+						new com.marche.dao.FavoriteDAO().findByUserId(loginUser.getUser_id()));
+				request.setAttribute("favoriteMessage", session.getAttribute("favoriteMessage"));
+				session.removeAttribute("favoriteMessage");
+			}
 			request.getRequestDispatcher("/WEB-INF/views/product_detail.jsp").forward(request, response);
 
 		} catch (SQLException e) {
