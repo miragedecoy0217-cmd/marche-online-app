@@ -69,7 +69,7 @@
             <a href="${ctx}/logout" class="btn btn-danger">
                 ログアウト
             </a>
-        </div>
+       v </div>
 
     </div>
 </nav>
@@ -93,7 +93,7 @@
     <div class="row g-4">
 
         <div class="col-md-4">
-            <a href="${ctx}/order/history"
+            <a href="${ctx}/mypage/orders"
                class="text-decoration-none">
                 <div class="card menu-card text-center p-4">
                     <div class="menu-icon">📦</div>

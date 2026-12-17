@@ -38,40 +38,31 @@ public class MyPageServlet extends HttpServlet {
         }
         User user = (User) session.getAttribute("loginUser");
 
-        // pathInfo は null（/mypage）、"/orders"、"/orders/5" のどれか
         String pathInfo = request.getPathInfo();
-
-        if (pathInfo == null || "/".equals(pathInfo)) {
-
         OrderDAO orderDAO = new OrderDAO();
 
-        List<Order> orderList =
-            orderDAO.findByUserIdWithDetails(user.getUser_id());
-
-        if (orderList.size() > 5) {
-        orderList = orderList.subList(0, 5);
-        }
-
-    request.setAttribute("orderList", orderList);
-
-    request.getRequestDispatcher("/WEB-INF/views/mypage.jsp")
-            .forward(request, response);
-    return;
-}
-
-        String[] parts = pathInfo.substring(1).split("/");
-        if (!"orders".equals(parts[0]) || parts.length > 2) {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND);
-            return;
-        }
-
         try {
-            OrderDAO orderDAO = new OrderDAO();
+            // マイページのトップ（新しい注文を5件まで渡す）
+            if (pathInfo == null || "/".equals(pathInfo)) {
+                List<Order> orderList = orderDAO.findByUserIdWithDetails(user.getUser_id());
+                if (orderList.size() > 5) {
+                    orderList = orderList.subList(0, 5);
+                }
+                request.setAttribute("orderList", orderList);
+                request.getRequestDispatcher("/WEB-INF/views/mypage.jsp")
+                        .forward(request, response);
+                return;
+            }
 
+            String[] parts = pathInfo.substring(1).split("/");
+            if (!"orders".equals(parts[0]) || parts.length > 2) {
+                response.sendError(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+
+            // 注文履歴の一覧
             if (parts.length == 1) {
-                // 注文履歴の一覧
-                List<Order> orders = orderDAO.findByUserIdWithDetails(user.getUser_id());
-                request.setAttribute("orders", orders);
+                request.setAttribute("orders", orderDAO.findByUserIdWithDetails(user.getUser_id()));
                 request.getRequestDispatcher("/WEB-INF/views/mypage_orders.jsp")
                         .forward(request, response);
                 return;
@@ -86,10 +77,9 @@ public class MyPageServlet extends HttpServlet {
                 return;
             }
 
-            Order order = orderDAO.findByIdWithDetails(orderId);
-
-            // 他人の注文は見せない（存在しない場合と同じ404にして、存在も隠す）
-            if (order == null || order.getUserId() != user.getUser_id()) {
+            // 他人の注文は null になるので、存在しない場合と同じ404にする
+            Order order = orderDAO.findByIdWithDetails(orderId, user.getUser_id());
+            if (order == null) {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND);
                 return;
             }
@@ -105,6 +95,3 @@ public class MyPageServlet extends HttpServlet {
         }
     }
 }
-    							
-
-            // 他

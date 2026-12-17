@@ -218,11 +218,10 @@ body{
                 </p>
 
                 <div class="product-price mb-3">
-                    <fmt:formatNumber
-                        value="${product.price}"
-                        pattern="#,##0" />
-                    円
-                </div>
+    			¥<fmt:formatNumber
+      			  value="${product.price}"
+        		pattern="#,##0" />
+				</div>
 
                 <div class="mb-3">
                     在庫：
@@ -252,6 +251,14 @@ body{
                     </button>
 
                 </form>
+                
+                <c:if test="${loggedIn}">
+   					<form action="${pageContext.request.contextPath}/favorite" method="post" class="d-print-none mt-2">
+       					<input type="hidden" name="csrf_token" value="${sessionScope.csrfToken}">
+        				<input type="hidden" name="productId" value="${product.productId}">
+        				<button type="submit" class="btn btn-outline-danger w-100">♡ お気に入りに追加</button>
+    				</form>
+				</c:if>
 
             </div>
 

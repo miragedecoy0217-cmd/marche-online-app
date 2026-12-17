@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="isEdit" value="${product.productId > 0}" />
 <!DOCTYPE html>
 <html lang="ja">
@@ -19,6 +20,7 @@
 
   <form action="${pageContext.request.contextPath}/admin/products" method="post"
         enctype="multipart/form-data" class="card card-body shadow-sm">
+    <input type="hidden" name="csrf_token" value="${csrfToken}">
     <input type="hidden" name="action" value="${isEdit ? 'update' : 'create'}">
     <c:if test="${isEdit}"><input type="hidden" name="id" value="${product.productId}"></c:if>
 
@@ -46,8 +48,9 @@
 
     <div class="row">
       <div class="col mb-3">
-        <label class="form-label">価格（円）</label>
-        <input type="number" name="price" class="form-control" min="0" step="1" value="${product.price}" required>
+        <label class="form-label">価格（¥）</label>
+		<fmt:formatNumber var="priceValue" value="${product.price}" pattern="0"/>
+		<input type="number" name="price" class="form-control" min="0" step="1" value="${priceValue}" required>
       </div>
       <div class="col mb-3">
         <label class="form-label">在庫数</label>

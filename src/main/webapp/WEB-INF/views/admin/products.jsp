@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -33,12 +34,13 @@
               </c:if>
             </td>
             <td><c:out value="${p.productName}"/></td>
-            <td class="text-end">¥<c:out value="${p.price}"/></td>
+            <td class="text-end">¥<fmt:formatNumber value="${p.price}" pattern="#,##0"/></td>
             <td class="text-end">${p.stockCount}</td>
             <td class="text-end">
               <a href="${pageContext.request.contextPath}/admin/products?action=edit&id=${p.productId}" class="btn btn-sm btn-outline-primary">編集</a>
               <form action="${pageContext.request.contextPath}/admin/products" method="post" class="d-inline"
                     onsubmit="return confirm('この商品を削除します。よろしいですか？');">
+                <input type="hidden" name="csrf_token" value="${csrfToken}">
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="id" value="${p.productId}">
                 <button type="submit" class="btn btn-sm btn-outline-danger">削除</button>

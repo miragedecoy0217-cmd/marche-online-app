@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -54,7 +55,7 @@
                                      style="object-fit:cover;">
                                 </td>
                                 <td><c:out value="${item.productName}"/></td>
-                                <td>&yen;${item.price}</td>
+                                <td>&yen;<fmt:formatNumber value="${item.price}" pattern="#,##0"/></td>
                                 <td>
                                     <!-- 数量変更フォーム (POST /cart/update/{id}) -->
                                     <form action="${pageContext.request.contextPath}/cart/update/${item.productId}" method="post" style="display:inline;">
@@ -63,7 +64,9 @@
                                         <button type="submit" class="btn">変更</button>
                                     </form>
                                 </td>
-                                <td>&yen;${item.subtotal}</td>
+                               	<td>
+                               	&yen;<fmt:formatNumber value="${item.subtotal}" pattern="#,##0"/>
+                               	</td>
                                 <td>
                                     <!-- 商品削除フォーム (POST /cart/remove/{id}) -->
                                     <form action="${pageContext.request.contextPath}/cart/remove/${item.productId}" method="post" style="display:inline;">
@@ -77,8 +80,11 @@
                 </table>
 
                 <div class="total-box">
-                    合計金額: &yen;${totalAmount}
-                </div>
+    				合計金額: &yen;<fmt:formatNumber value="${totalAmount}" pattern="#,##0"/>
+				</div>
+				<div style="text-align:right; margin-top:20px;">
+    			<a href="${pageContext.request.contextPath}/order" class="btn">レジに進む</a>
+				</div>
             </c:otherwise>
         </c:choose>
 

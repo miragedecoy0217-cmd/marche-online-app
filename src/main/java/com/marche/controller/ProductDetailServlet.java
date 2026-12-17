@@ -80,7 +80,9 @@ public class ProductDetailServlet extends HttpServlet {
 				session.removeAttribute("reviewMessage");
 				session.removeAttribute("reviewError");
 			}
-
+			if (loginUser != null && request.getSession().getAttribute("csrfToken") == null) {
+				request.getSession().setAttribute("csrfToken", java.util.UUID.randomUUID().toString());
+			}
 			request.getRequestDispatcher("/WEB-INF/views/product_detail.jsp").forward(request, response);
 
 		} catch (SQLException e) {
